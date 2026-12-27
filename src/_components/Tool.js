@@ -6,7 +6,9 @@ export default function Tool() {
     const [addOptionsOpen, toggleAddOptions] = useState(false);
     const actions = ["Alert", "ConsoleLog"];
     const itemTypes = ["Button", "Input"];
-    const [variables, updateVariables] = useState(new Array(25).map(() => useRef("")));
+    let tempVariables = {};
+    new Array(25).fill(useRef(null)).forEach((i, n) => tempVariables[n] = {...i});
+    const [variables, updateVariables] = useState(tempVariables);
 
     /*
         anatomy of a trinket:
@@ -76,7 +78,7 @@ export default function Tool() {
         constructor(id) {
             this.id = id;
             
-            this.item = <input ref={variables[id]} />;
+            this.item = <input type="text" ref={variables[id]} />;
         }
     }
 
@@ -89,11 +91,16 @@ export default function Tool() {
                     key != "item" && key != "value" ?
                         <div key={n}>
                             {obj[key][1] == "text" || obj[key][1] == "readonly" ?
-                                <input type="text" value={obj[key][0]} onChange={e => {
-                                    let tempObj = {...obj};
-                                    tempObj[key][0] = e.target.value;
-                                    updateObj(tempObj);
-                                }} readOnly={obj[key][1] == "readonly"} />
+                                <>
+                                    {/* {Object.keys(variables).map((key) => variables[key].current != null ?
+                                        <input type="radio" checked={obj[key][0] == key} />
+                                    : null)} */}
+                                    <input type="text" value={obj[key][0]} onChange={e => {
+                                        let tempObj = {...obj};
+                                        tempObj[key][0] = e.target.value;
+                                        updateObj(tempObj);
+                                    }} readOnly={obj[key][1] == "readonly"} />
+                                </>
                             : (key == "action" && Object.keys(obj).includes("item") ?
                                 <select name="actionName" value={obj[key][0].type[0]} onChange={e => {
                                     let tempObj = {...obj};
@@ -208,6 +215,7 @@ export default function Tool() {
                     height: "200px",
                     alignSelf: "stretch",
                 }}>
+                    <button onClick={() => console.log(Object.keys(variables).map((i) => variables[i].current != null ? variables[i].current.value : null))}>here</button>
                     <button style={{
                         margin: "20px",
                         fontSize: "100px",
