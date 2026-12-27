@@ -1,57 +1,12 @@
 "use client"
 import { useState, useRef, useEffect } from "react";
 
-function Action(type) {
-    if (type == "Alert") {
-        return new Alert();
-    } else if (type == "ConsoleLog") {
-        return new ConsoleLog();
-    }
-}
-
-class Alert {
-    constructor(message="hi") {
-        this.type = ["Alert", "option"];
-        this.message = [message, "text"];
-        this.function = () => alert(message);
-
-        this.refreshed = () => {
-            return () => alert(this.message[0]);
-        }
-    }
-}
-
-class ConsoleLog {
-    constructor(message="hi") {
-        this.type = ["ConsoleLog", "option"];
-        this.message = [message, "text"];
-        this.function = () => console.log(message);
-
-        this.refreshed = () => {
-            return () => console.log(this.message[0]);
-        }
-    }
-}
-
-class ButtonInfo {
-    constructor(text="Click", action=new Alert()) {
-        this.text = [text, "text"];
-        this.action = [action, "object"];
-        this.item = <button onClick={action.function}>{text}</button>;
-        
-        this.refreshed = () => {
-            return <button onClick={this.action[0].function}>{this.text[0]}</button>;
-        };
-    }
-};
-
 export default function Tool() {
-    const [trinkets, updateTrinkets] = useState([
-        {
-            name: "Button 1",
-            info: new ButtonInfo()
-        }
-    ]);
+    const [trinkets, updateTrinkets] = useState([]);
+    const [addOptionsOpen, toggleAddOptions] = useState(false);
+    const actions = ["Alert", "ConsoleLog"];
+    const itemTypes = ["Button", "Input"];
+    const [variables, updateVariables] = useState(new Array(25).map(() => useRef("")));
 
     /*
         anatomy of a trinket:
@@ -64,33 +19,81 @@ export default function Tool() {
         }
     */
 
+    function Action(type) {
+        if (type == "Alert") {
+            return new Alert();
+        } else if (type == "ConsoleLog") {
+            return new ConsoleLog();
+        }
+    }
+
+    class Alert {
+        constructor(message="Hello!") {
+            this.type = ["Alert", "option"];
+            this.message = [message, "text"];
+            this.function = () => alert(message);
+
+            this.refreshed = () => {
+                return () => alert(this.message[0]);
+            }
+        }
+    }
+
+    class ConsoleLog {
+        constructor(message="Hello!") {
+            this.type = ["ConsoleLog", "option"];
+            this.message = [message, "text"];
+            this.function = () => console.log(message);
+
+            this.refreshed = () => {
+                return () => console.log(this.message[0]);
+            }
+        }
+    }
+
+    function Item(type) {
+        if (type == "Button") {
+            return new ButtonInfo();
+        } else if (type == "Input") {
+            let id = trinkets.length;
+            return new InputInfo(id);
+        }
+    }
+
+    class ButtonInfo {
+        constructor(text="Click", action=new Alert()) {
+            this.text = [text, "text"];
+            this.action = [action, "object"];
+            this.item = <button onClick={action.function}>{text}</button>;
+            
+            this.refreshed = () => {
+                return <button onClick={this.action[0].function}>{this.text[0]}</button>;
+            };
+        }
+    };
+
+    class InputInfo {
+        constructor(id) {
+            this.id = id;
+            
+            this.item = <input ref={variables[id]} />;
+        }
+    }
+
     function Trinket({ id }) {
         const [editPopup, toggleEditPopup] = useState(false);
-        // const latestStateAction = useRef("Alert");
-        // const [stateAction, updateStateAction] = useState("Alert");
-
-        const actions = ["Alert", "ConsoleLog"];
-
-        // useEffect(() => {
-        //     if (stateAction != latestStateAction.current) {
-        //         let tempTrinkets = trinkets.slice();
-        //         tempTrinkets[id].info.action[0] = Action(stateAction);
-        //         updateTrinkets(tempTrinkets);
-        //         latestStateAction.current = stateAction;
-        //     }
-        // }, [stateAction]);
 
         function mapAttributes(obj, updateObj) {
             return (
                 Object.keys(obj).map((key, n) => (
-                    key != "item" ?
+                    key != "item" && key != "value" ?
                         <div key={n}>
-                            {obj[key][1] == "text" ?
+                            {obj[key][1] == "text" || obj[key][1] == "readonly" ?
                                 <input type="text" value={obj[key][0]} onChange={e => {
                                     let tempObj = {...obj};
                                     tempObj[key][0] = e.target.value;
                                     updateObj(tempObj);
-                                }} />
+                                }} readOnly={obj[key][1] == "readonly"} />
                             : (key == "action" && Object.keys(obj).includes("item") ?
                                 <select name="actionName" value={obj[key][0].type[0]} onChange={e => {
                                     let tempObj = {...obj};
@@ -104,7 +107,10 @@ export default function Tool() {
                                 mapAttributes(obj[key][0], val => {
                                     let tempObj = {...obj};
                                     tempObj[key][0] = val;
-                                    tempObj[key][0].function = tempObj[key][0].refreshed();
+                                    console.log("hello");
+                                    if (tempObj[key][0].function != undefined) {
+                                        tempObj[key][0].function = tempObj[key][0].refreshed();
+                                    }
                                     updateObj(tempObj);
                                 })
                             : null)}
@@ -124,7 +130,7 @@ export default function Tool() {
                     width: "100vw",
                     height: "100vh",
                     top: 0,
-                    left: 0
+                    left: 0,
                 }}>
                     <div style={{
                         backgroundColor: "white",
@@ -135,7 +141,7 @@ export default function Tool() {
                         marginLeft: "auto",
                         marginRight: "auto"
                     }}>
-                        <h2>Edit Info</h2>
+                        <h2>Edit</h2>
                         <input type="text" value={tempTrinkets[id].name} onChange={e => {
                             let tempTempTrinkets = tempTrinkets.slice();
                             tempTempTrinkets[id].name = e.target.value;
@@ -163,13 +169,24 @@ export default function Tool() {
                 height: "200px",
                 boxSizing: "border-box",
                 padding: "20px",
-                borderRadius: "20px"
+                borderRadius: "20px",
+                margin: "20px"
             }}>
-                <p><b>{trinkets[id].name}</b></p>
+                <div>
+                    <p style={{
+                        marginBottom: "5px"
+                    }}><b>{trinkets[id].name}</b></p>
 
-                <button onClick={() => toggleEditPopup(true)}>✎ Edit</button>
-                <br />
-                <br />
+                    <button onClick={() => toggleEditPopup(true)} style={{
+                        background: "none",
+                        border: "none",
+                        borderBottom: "1px solid black",
+                        padding: 0
+                    }}>✎ Edit</button>
+                </div>
+                <hr style={{
+                    margin: "20px"
+                }} />
 
                 {trinkets[id].info.item}
 
@@ -186,6 +203,36 @@ export default function Tool() {
                 justifyContent: "center"
             }}>
                 {trinkets.map((i, n) => <Trinket id={n} trinkets={trinkets} updateTrinkets={updateTrinkets} key={n} />)}
+                <div style={{
+                    boxSizing: "border-box",
+                    height: "200px",
+                    alignSelf: "stretch",
+                }}>
+                    <button style={{
+                        margin: "20px",
+                        fontSize: "100px",
+                        height: "100%"
+                    }} onClick={() => {
+                        toggleAddOptions(true);
+                    }} title="New Trinket">+</button>
+                    <div style={{
+                        transform: addOptionsOpen ? "none" : "scaleX(0)"
+                    }}>
+                        {itemTypes.map((i, n) => <button key={n} onClick={() => {
+                            if (trinkets.length < 25) {
+                                let tempTrinkets = trinkets.slice();
+                                tempTrinkets.push({
+                                    name: "(" + trinkets.length + ") " + i,
+                                    info: Item(i)
+                                });
+                                updateTrinkets(tempTrinkets);
+                                toggleAddOptions(false);
+                            } else {
+                                alert("Sorry, you've reached the trinket limit (25)!")
+                            }
+                        }}>{i}</button>)}
+                    </div>
+                </div>
             </div>
         </>
     );
