@@ -1,5 +1,11 @@
 "use client"
 import { useState, useRef, useEffect } from "react";
+import { Montserrat } from "next/font/google";
+
+const montserrat = Montserrat({
+    weight: ["400", "500"],
+    subsets: ["latin"]
+});
 
 function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVariables, Item, Alert, ConsoleLog, Action }) {
     const [editPopup, toggleEditPopup] = useState(false);
@@ -18,15 +24,15 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
                                     let tempObj = {...obj};
                                     tempObj[key][0] = e.target.value;
                                     updateObj(tempObj);
-                                }} readOnly={obj[key][1] == "readonly"} />
+                                }} readOnly={obj[key][1] == "readonly"} className={montserrat.className} />
                             </>
-                        : (key == "action" && Object.keys(obj).includes("item") ?
+                        : (key == "action" && !Object.keys(obj).includes("function") ?
                             <select name="actionName" value={obj[key][0].type[0]} onChange={e => {
                                 let tempObj = {...obj};
                                 tempObj[key][0] = Action(e.target.value);
                                 updateObj(tempObj);
-                            }}>
-                                {actions.map((i, n) => <option value={i} key={n}>{i}</option>)}
+                            }} className={montserrat.className}>
+                                {actions.map((i, n) => <option value={i} key={n} className={montserrat.className}>{i}</option>)}
                             </select>
                         : null)}
                         {(obj[key][1] == "object" ?
@@ -71,7 +77,7 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
                         let tempTempTrinkets = tempTrinkets.slice();
                         tempTempTrinkets[id].name = e.target.value;
                         updateTempTrinkets(tempTempTrinkets);
-                    }} />
+                    }} className={montserrat.className} />
                     {mapAttributes(tempTrinkets[id].info, val => {
                         let tempTempTrinkets = tempTrinkets.slice();
                         tempTempTrinkets[id].info = val;
@@ -81,7 +87,7 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
                     <button onClick={() => {
                         updateTrinkets(tempTrinkets);
                         toggleEditPopup(false);
-                    }}>Save</button>
+                    }} className={montserrat.className}>Save</button>
                 </div>
             </div>
         );
@@ -91,7 +97,6 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
         <div style={{
             boxShadow: "0px 0px 10px 5px lightgray",
             width: "200px",
-            height: "200px",
             boxSizing: "border-box",
             padding: "20px",
             borderRadius: "20px",
@@ -105,22 +110,26 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
                 <button onClick={() => toggleEditPopup(true)} style={{
                     background: "none",
                     border: "none",
-                    borderBottom: "1px solid black",
-                    padding: 0
-                }}>✎ Edit</button>
+                    borderBottom: "1px solid #00315c",
+                    padding: 0,
+                    color: "#00315c",
+                    fontSize: "1em",
+                    boxShadow: "none",
+                    borderRadius: 0,
+                }} className={montserrat.className}>✎ Edit</button>
             </div>
             <hr style={{
                 margin: "20px"
             }} />
 
             {trinkets[id].info.type == "Button" ?
-                <button onClick={trinkets[id].info.action[0].function}>{trinkets[id].info.text[0]}</button>
+                <button onClick={trinkets[id].info.action[0].function} className={montserrat.className}>{trinkets[id].info.text[0]}</button>
             : (trinkets[id].info.type == "Input" ?
                 <input type="text" value={variables[id]} onChange={e => {
                     let tempVariables = variables.slice();
                     tempVariables[id] = e.target.value;
                     updateVariables(tempVariables);
-                }} />
+                }} className={montserrat.className} />
             : null)}
 
             {editPopup ? <TrinketPopup /> : null}
@@ -133,9 +142,6 @@ export default function Tool() {
     const [addOptionsOpen, toggleAddOptions] = useState(false);
     const actions = ["Alert", "ConsoleLog"];
     const itemTypes = ["Button", "Input"];
-    // let tempVariables = {};
-    // new Array(25).fill(useRef(null)).forEach((i, n) => tempVariables[n] = {...i});
-    // const [variables, updateVariables] = useState(tempVariables);
     const [variables, updateVariables] = useState(new Array(25).fill(null));
 
     /*
@@ -235,9 +241,11 @@ export default function Tool() {
                         height: "100%"
                     }} onClick={() => {
                         toggleAddOptions(true);
-                    }} title="New Trinket">+</button>
+                    }} title="New Trinket" className={montserrat.className}>+</button>
                     <div style={{
-                        transform: addOptionsOpen ? "none" : "scaleX(0)"
+                        transform: addOptionsOpen ? "none" : "scaleY(0)",
+                        transformOrigin: "top center",
+                        transitionDuration: "0.5s"
                     }}>
                         {itemTypes.map((i, n) => <button key={n} onClick={() => {
                             if (trinkets.length < 25) {
@@ -251,7 +259,9 @@ export default function Tool() {
                             } else {
                                 alert("Sorry, you've reached the trinket limit (25)!")
                             }
-                        }}>{i}</button>)}
+                        }} style={{
+                            margin: "10px"
+                        }} className={montserrat.className}>{i}</button>)}
                     </div>
                 </div>
             </div>
