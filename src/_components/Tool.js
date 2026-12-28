@@ -95,7 +95,7 @@ function Trinket({ id, trinkets, updateTrinkets, actions, variables, updateVaria
 
     return (
         <div style={{
-            boxShadow: "0px 0px 10px 5px lightgray",
+            boxShadow: "0px 0px 10px 5px #00315c20",
             width: "200px",
             boxSizing: "border-box",
             padding: "20px",
@@ -240,7 +240,7 @@ export default function Tool() {
                         fontSize: "100px",
                         height: "100%"
                     }} onClick={() => {
-                        toggleAddOptions(true);
+                        toggleAddOptions(!addOptionsOpen);
                     }} title="New Trinket" className={montserrat.className}>+</button>
                     <div style={{
                         transform: addOptionsOpen ? "none" : "scaleY(0)",

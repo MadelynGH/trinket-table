@@ -22,16 +22,12 @@ button {
 }
 
 button:hover {
-    box-shadow: none;
+    transform: scale(1.1);
 }
 
 input {
     width: 90%;
     box-sizing: border-box;
-}
-
-input:focus, select:focus {
-    outline: 1px solid #00315c;
 }
 
 select, input {
@@ -41,6 +37,15 @@ select, input {
     border-radius: 8px;
     border: 1px solid #00315c;
     font-weight: 400;
+    transition-duration: 0.3s;
+}
+
+input:focus, select:focus {
+    outline: 1px solid #00315c;
+}
+
+input:hover, select:hover {
+    transform: scale(1.05);
 }
 
 select:hover {
